@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickBooks &amp; Xero Mastery for VAs — Interactive Training Dashboard</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a1726;--bg-2:#0f2238;--card:#142a44;--card-2:#1b3554;
+    --accent:#2563eb;--accent-2:#13b5ea;--accent-3:#f59e0b;
+    --good:#34d399;--warn:#fbbf24;--bad:#f87171;
+    --text:#e6f1ff;--muted:#8aa3c0;--border:#1f3e5e;
+    --shadow:0 10px 30px rgba(0,0,0,.4);--r:14px;
+  }
+  html,body{background:radial-gradient(1200px 800px at 10% -10%, #0f2238 0%, transparent 60%),
+            radial-gradient(1000px 700px at 110% 10%, #133a6b 0%, transparent 50%),
+            var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;line-height:1.55;min-height:100vh}
+  a{color:var(--accent-2);text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none}
+  h1,h2,h3,h4{line-height:1.25;color:#fff}
+  h1{font-size:clamp(1.4rem,3.6vw,2rem);font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(1.2rem,3vw,1.55rem);margin:0 0 .6rem;font-weight:800;letter-spacing:-.01em}
+  h3{font-size:1.05rem;margin:.6rem 0 .35rem;font-weight:700}
+  h4{font-size:.95rem;margin:.4rem 0 .25rem;font-weight:700;color:#bcd5f0}
+  p{margin:.35rem 0;color:#d3e2f5}
+  small{color:var(--muted)}
+  code{background:#06192c;color:#7ee8d3;padding:.1rem .35rem;border-radius:6px;font-size:.85em}
+  ul,ol{padding-left:1.15rem}
+  li{margin:.2rem 0}
+  .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,#0f2238 0%,#0a1726 100%);border-right:1px solid var(--border);padding:1rem .75rem;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .sidebar .brand{display:flex;gap:.6rem;align-items:center;padding:.5rem .5rem 1rem;border-bottom:1px solid var(--border);margin-bottom:.75rem}
+  .brand-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:var(--shadow)}
+  .brand h1{font-size:1rem;letter-spacing:.02em}
+  .brand small{display:block;color:var(--muted);font-size:.7rem}
+  .nav-section{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:.6rem .5rem .25rem}
+  .nav button{width:100%;text-align:left;background:transparent;color:#cfe3f7;padding:.55rem .65rem;border-radius:10px;font-size:.88rem;display:flex;align-items:center;gap:.5rem;border:1px solid transparent;transition:.18s}
+  .nav button:hover{background:#163654;color:#fff}
+  .nav button.active{background:linear-gradient(90deg,rgba(37,99,235,.25),rgba(19,181,234,.18));border-color:#1f5f80;color:#fff}
+  .nav .emoji{width:22px;text-align:center}
+  .main{padding:1.25rem clamp(.85rem,2.5vw,1.75rem);max-width:1200px;width:100%;margin:0 auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:.75rem;background:linear-gradient(135deg,#163654,#1b3554);border:1px solid var(--border);padding:.75rem 1rem;border-radius:var(--r);margin-bottom:1rem;box-shadow:var(--shadow)}
+  .progress-wrap{flex:1;max-width:340px}
+  .progress{height:10px;background:#06192c;border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;transition:.4s}
+  .badges-mini{display:flex;gap:.3rem;flex-wrap:wrap}
+  .badge-chip{font-size:.7rem;padding:.2rem .5rem;border-radius:99px;background:#06192c;border:1px solid var(--border);color:#cfe3f7}
+  .badge-chip.earned{background:linear-gradient(90deg,#2563eb,#13b5ea);color:#fff;border-color:transparent}
+  .hamburger{display:none;background:#163654;color:#fff;border:1px solid var(--border);border-radius:10px;padding:.45rem .7rem;font-weight:700}
+  @media (max-width: 900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);width:78%;max-width:300px;height:100vh;transition:transform .25s;box-shadow:var(--shadow)}
+    .sidebar.open{transform:translateX(0)}
+    .hamburger{display:inline-block}
+    .topbar{flex-wrap:wrap}
+    .progress-wrap{order:3;width:100%;max-width:none}
+    .main{padding:.85rem}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+    .overlay.show{display:block}
+  }
+  @media (min-width:901px){.overlay{display:none}}
+  .grid{display:grid;gap:1rem}
+  .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width: 760px){.grid-2,.grid-3{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--card-2));border:1px solid var(--border);border-radius:var(--r);padding:1rem;box-shadow:var(--shadow)}
+  .label{display:inline-block;font-size:.7rem;padding:.2rem .5rem;border-radius:99px;border:1px solid var(--border);color:#cfe3f7;background:#06192c}
+  .label.good{color:#063;background:#bbf7d0;border-color:transparent}
+  .label.warn{color:#5a3a06;background:#fde68a;border-color:transparent}
+  .label.bad{color:#5b0707;background:#fecaca;border-color:transparent}
+  .label.accent{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-3));border-color:transparent}
+  .section{display:none;animation:fadeIn .25s ease}
+  .section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .hero{background:radial-gradient(600px 200px at 80% 0%, rgba(245,158,11,.3), transparent 60%),radial-gradient(500px 200px at 0% 100%, rgba(19,181,234,.3), transparent 60%),linear-gradient(135deg,#1a3a5c,#1b3554);padding:1.5rem;border-radius:var(--r);border:1px solid var(--border);margin-bottom:1rem;box-shadow:var(--shadow)}
+  .pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;background:#06192c;border:1px solid var(--border);padding:.25rem .55rem;border-radius:99px;color:#cfe3f7}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap}
+  .mock{background:#06192c;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), var(--shadow);font-size:.85rem}
+  .mock-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .7rem;background:#0a1f33;border-bottom:1px solid var(--border)}
+  .mock-bar .dot{width:10px;height:10px;border-radius:50%;background:#ff6058}
+  .mock-bar .dot:nth-child(2){background:#ffbd2e}
+  .mock-bar .dot:nth-child(3){background:#28c941}
+  .mock-bar .url{flex:1;color:#8aa3c0;font-size:.75rem;margin-left:.5rem}
+  .app-top{display:flex;align-items:center;justify-content:space-between;padding:.55rem .75rem;background:#03101e;color:#fff;font-weight:700;border-bottom:1px solid #1f3e5e}
+  .app-top .app-logo{display:flex;gap:.5rem;align-items:center}
+  .app-top .app-logo span{background:linear-gradient(135deg,#2563eb,#13b5ea);color:#fff;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:.78rem}
+  .app-nav{display:flex;gap:.85rem;font-size:.75rem;color:#cfe3f7;opacity:.92}
+  .app-body{display:grid;grid-template-columns:180px 1fr;background:#fff;color:#1f2937;min-height:280px}
+  .app-side{background:#1a2740;color:#e6f1ff;padding:.65rem;font-size:.78rem}
+  .app-side div{padding:.35rem .45rem;border-radius:6px}
+  .app-side div.sel{background:linear-gradient(90deg,#2563eb,#13b5ea);color:#fff;font-weight:700}
+  .app-content{padding:.75rem;background:#f7fafc}
+  .app-content h5{font-size:.95rem;color:#0f172a;margin-bottom:.5rem;font-weight:700}
+  .app-table{width:100%;font-size:.78rem;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+  .app-table th,.app-table td{border-bottom:1px solid #e2e8f0;padding:.4rem .55rem;text-align:left}
+  .app-table th{color:#475569;font-weight:700;background:#f1f5f9}
+  .num{font-variant-numeric:tabular-nums;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .pos{color:#059669}.neg{color:#dc2626}
+  @media (max-width: 640px){
+    .app-body{grid-template-columns:1fr}
+    .app-side{display:flex;overflow-x:auto;gap:.4rem}
+    .app-side div{white-space:nowrap}
+  }
+  .quiz{background:#0a1f33;border:1px solid var(--border);border-radius:12px;padding:1rem;margin-top:1rem}
+  .quiz h3{display:flex;align-items:center;gap:.4rem}
+  .quiz .q{margin:.75rem 0}
+  .quiz .q p{font-weight:600;color:#fff}
+  .opt{display:block;margin:.3rem 0;background:#163654;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;cursor:pointer;transition:.15s;color:#d3e2f5}
+  .opt:hover{background:#1b3554;border-color:#1f5f80}
+  .opt.correct{background:rgba(52,211,153,.2);border-color:#34d399;color:#bbf7d0}
+  .opt.wrong{background:rgba(248,113,113,.18);border-color:#f87171;color:#fecaca}
+  .opt.selected{outline:2px solid var(--accent)}
+  .quiz-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+  .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:.55rem .9rem;border-radius:10px;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:#d3e2f5}
+  .quiz-result{margin-top:.55rem;font-weight:700}
+  .quiz-pass{color:var(--good)}.quiz-fail{color:var(--bad)}
+  .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+  table.compare{width:100%;border-collapse:collapse;font-size:.85rem;min-width:600px}
+  table.compare th,table.compare td{padding:.55rem .65rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  table.compare th{background:#0a1f33;color:#fff;position:sticky;top:0}
+  table.compare tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .check{color:var(--good)}.cross{color:var(--bad)}.mid{color:var(--warn)}
+  .checklist{list-style:none;padding:0}
+  .checklist li{display:flex;gap:.55rem;align-items:flex-start;background:#0a1f33;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;margin:.35rem 0;cursor:pointer;transition:.15s}
+  .checklist li:hover{background:#0f2a44}
+  .checklist li input{margin-top:.25rem;accent-color:var(--accent)}
+  .checklist li.done{opacity:.6;text-decoration:line-through;background:#06192c}
+  .flashes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem}
+  .flash{perspective:1000px;height:160px;cursor:pointer}
+  .flash-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .flash-side{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--border);padding:.85rem;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600}
+  .flash-front{background:linear-gradient(135deg,#163654,#1b3554);color:#fff}
+  .flash-back{background:linear-gradient(135deg,#2563eb,#13b5ea);color:#fff;transform:rotateY(180deg);font-weight:500;font-size:.88rem}
+  .badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+  .badge{background:#0a1f33;border:1px solid var(--border);border-radius:14px;padding:.85rem;text-align:center;opacity:.55;transition:.2s}
+  .badge.earned{opacity:1;background:linear-gradient(160deg,#2563eb22,#13b5ea22);border-color:#2563eb}
+  .badge .icon{font-size:2rem;display:block;margin-bottom:.35rem}
+  .badge .nm{font-size:.85rem;font-weight:700;color:#fff}
+  .badge .ds{font-size:.72rem;color:var(--muted)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem}
+  .kpi{background:linear-gradient(135deg,#163654,#1b3554);border:1px solid var(--border);border-radius:12px;padding:.85rem}
+  .kpi .v{font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+  .kpi .l{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+  .kpi .d{font-size:.75rem;margin-top:.35rem}
+  .kpi .d.up{color:var(--good)}.kpi .d.down{color:var(--bad)}
+  .tmpl{background:#06192c;border:1px solid var(--border);border-radius:10px;padding:.7rem;position:relative;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;white-space:pre-wrap;color:#cfe3f7;overflow-x:auto}
+  .copy-btn{position:absolute;top:.45rem;right:.45rem;background:#163654;border:1px solid var(--border);color:#d3e2f5;padding:.25rem .5rem;border-radius:8px;font-size:.7rem;cursor:pointer}
+  .confidence{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+  .conf-btn{background:#0a1f33;border:1px solid var(--border);color:#d3e2f5;border-radius:99px;padding:.35rem .7rem;cursor:pointer;font-size:.85rem}
+  .conf-btn.selected{background:linear-gradient(90deg,var(--accent),var(--accent-3));color:#fff;border-color:transparent}
+  .callout{border-left:3px solid var(--accent);padding:.55rem .7rem;background:rgba(37,99,235,.08);border-radius:8px;margin:.55rem 0}
+  .callout.warn{border-color:var(--warn);background:rgba(251,191,36,.08)}
+  .callout.bad{border-color:var(--bad);background:rgba(248,113,113,.08)}
+  .callout.good{border-color:var(--good);background:rgba(52,211,153,.08)}
+  .step-list{counter-reset:step;list-style:none;padding-left:0}
+  .step-list > li{counter-increment:step;padding:.45rem .55rem .45rem 2.3rem;position:relative;background:#0a1f33;border:1px solid var(--border);border-radius:10px;margin:.3rem 0}
+  .step-list > li::before{content:counter(step);position:absolute;left:.55rem;top:.55rem;width:1.4rem;height:1.4rem;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-3));color:#fff;display:grid;place-items:center;font-weight:800;font-size:.75rem}
+  .scenario{background:linear-gradient(135deg,rgba(19,181,234,.08),rgba(37,99,235,.08));border:1px dashed var(--accent-2);border-radius:12px;padding:.7rem;margin:.5rem 0}
+  details{background:#0a1f33;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;margin:.4rem 0}
+  details > summary{cursor:pointer;font-weight:700;color:#fff}
+  .footer{margin:2rem 0 1rem;text-align:center;color:var(--muted);font-size:.8rem}
+  .three-ways{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(37,99,235,.05));border:2px solid var(--accent-3);border-radius:14px;padding:1rem;margin:.85rem 0;position:relative}
+  .three-ways::before{content:"💡 3 Ways to Understand This";position:absolute;top:-.7rem;left:1rem;background:linear-gradient(90deg,var(--accent-3),var(--accent));color:#fff;padding:.2rem .6rem;border-radius:99px;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+  .three-ways .way{background:#0a1f33;border:1px solid var(--border);border-radius:10px;padding:.7rem .85rem;margin:.45rem 0}
+  .three-ways .way-title{font-weight:800;color:#fff;font-size:.92rem;margin-bottom:.2rem;display:flex;align-items:center;gap:.4rem}
+  .three-ways .way-title .badge-mini{font-size:.65rem;padding:.1rem .4rem;border-radius:99px;background:linear-gradient(90deg,var(--accent-3),var(--accent));color:#fff;letter-spacing:.05em;font-weight:700}
+  .three-ways .way p{color:#d3e2f5;margin:.1rem 0}
+  .confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-logo">$</div><div><h1>QB &amp; Xero Mastery</h1><small>The Bookkeeper VA's Playbook · 2026</small></div></div>
+    <div class="nav-section">Start Here</div>
+    <div class="nav" id="nav">
+      <button data-target="welcome" class="active"><span class="emoji">🏁</span> Welcome &amp; Foundation</button>
+      <button data-target="coa"><span class="emoji">📚</span> 1. Chart of Accounts</button>
+      <button data-target="ar"><span class="emoji">💸</span> 2. Invoicing &amp; AR</button>
+      <button data-target="ap"><span class="emoji">📥</span> 3. Bills &amp; AP</button>
+      <button data-target="bank"><span class="emoji">🏦</span> 4. Bank Feeds &amp; Recon</button>
+      <button data-target="reports"><span class="emoji">📊</span> 5. Reports (P&amp;L, BS, CF)</button>
+      <button data-target="tax"><span class="emoji">🧾</span> 6. Sales Tax / GST / VAT</button>
+      <button data-target="payroll"><span class="emoji">👷</span> 7. Payroll Basics</button>
+      <button data-target="multi"><span class="emoji">🌍</span> 8. Multi-currency</button>
+      <button data-target="budget"><span class="emoji">🎯</span> 9. Budgets &amp; Forecasting</button>
+      <button data-target="vs"><span class="emoji">⚔️</span> 10. QuickBooks vs Xero</button>
+    </div>
+    <div class="nav-section">Toolkit</div>
+    <div class="nav">
+      <button data-target="hygiene"><span class="emoji">🧼</span> Month-End Checklist</button>
+      <button data-target="templates"><span class="emoji">📋</span> Copy-Paste Templates</button>
+      <button data-target="kpis"><span class="emoji">📈</span> KPI Dashboard Mockup</button>
+      <button data-target="recovery"><span class="emoji">🛟</span> Mistake Recovery</button>
+      <button data-target="redflags"><span class="emoji">🚩</span> Red Flags Cheat Sheet</button>
+      <button data-target="flash"><span class="emoji">🎴</span> Flashcards</button>
+      <button data-target="badges"><span class="emoji">🏆</span> Achievement Badges</button>
+      <button data-target="confidence"><span class="emoji">💪</span> Confidence Self-Rating</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="hamburger" id="hamburger">☰ Menu</button>
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.25rem"><span>Course progress</span><span id="progress-pct">0%</span></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+      </div>
+      <div class="badges-mini" id="badges-mini"></div>
+    </div>
+
+    <!-- WELCOME -->
+    <section class="section active" id="welcome">
+      <div class="hero">
+        <span class="pill">👋 Welcome, future bookkeeping pro</span>
+        <h1 style="margin-top:.5rem">QuickBooks &amp; Xero Mastery for VAs</h1>
+        <p style="margin-top:.4rem">Both apps do the same job — keep the books — but think differently. By the end of this course you'll move between them with confidence, close a month in 90 minutes, and know which tool to recommend for which client.</p>
+        <div class="row" style="margin-top:.7rem">
+          <span class="pill">⏱ ~5 hours self-paced</span>
+          <span class="pill">📱 Mobile-friendly</span>
+          <span class="pill">🧠 80% to unlock next lesson</span>
+          <span class="pill">💡 3-ways teaching in every lesson</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💡 How this course teaches</h2>
+        <p>Every concept is taught <strong>three ways</strong>:</p>
+        <ol>
+          <li><strong>Like you're 10</strong> — simplest possible explanation.</li>
+          <li><strong>Everyday example</strong> — something from real life.</li>
+          <li><strong>How it applies in QuickBooks &amp; Xero</strong> — the bookkeeper's job.</li>
+        </ol>
+        <p>New ideas stick when they bond to two things you already understand.</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div class="card">
+          <h2>🌟 The 3 Truths of Bookkeeping</h2>
+          <ol>
+            <li><strong>Every transaction has two sides.</strong> Money came from somewhere and went somewhere. That's double-entry.</li>
+            <li><strong>The bank feed is the truth.</strong> The books must agree with the statement. Always.</li>
+            <li><strong>Categories are everything.</strong> A wrong category is a wrong tax return. Get the Chart of Accounts right.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>🧭 How to use this course</h2>
+          <ul>
+            <li>Read the lesson and the QB/Xero mockups.</li>
+            <li>Read all 3 ways — this is the whole point.</li>
+            <li>Try the scenario, study common mistakes.</li>
+            <li>Pass the 80% quiz to unlock the next lesson.</li>
+            <li>Rate your confidence; revisit anything &lt; ⭐⭐⭐.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:1rem">
+        <button class="btn" onclick="go('coa')">Start Lesson 1 →</button>
+      </div>
+    </section>
+
+    <!-- LESSON 1: CHART OF ACCOUNTS -->
+    <section class="section" id="coa">
+      <div class="row"><span class="label accent">Lesson 1</span><span class="label">Foundation</span></div>
+      <h1>📚 Chart of Accounts — the spine of the books</h1>
+      <p><strong>Objective:</strong> Understand what a Chart of Accounts (COA) is, the five account types, and why getting it right matters.</p>
+      <p><strong>Goal:</strong> You can look at a new file and know if the COA is healthy, bloated, or broken.</p>
+
+      <div class="card">
+        <h2>📖 Description</h2>
+        <p>The <strong>Chart of Accounts</strong> is the list of "buckets" where every dollar gets sorted. There are five types: <strong>Assets, Liabilities, Equity, Income, Expenses</strong>. Every transaction touches at least two buckets (one debit, one credit). If a transaction lands in the wrong bucket, every report after it is wrong.</p>
+      </div>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>Imagine your bedroom has labeled bins: <em>Toys, Clothes, Books, Snacks, Trash</em>. Every time you bring something home, you decide which bin it goes in. The <strong>Chart of Accounts</strong> is just the list of bins for your business. When money comes in or goes out, you drop it in the right bin so at year-end you can count what you have.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Your monthly budget app on your phone. You set up categories — <em>Rent, Groceries, Netflix, Gas, Coffee</em>. Every swipe of your card gets dropped into one of those categories. At the end of the month, the pie chart shows where the money went. A business's <strong>Chart of Accounts</strong> is the same idea, just with more bins and stricter rules.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">📚 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QuickBooks</strong>: Settings → Chart of Accounts. Each account has a <em>Type</em> (Bank, Expense, etc.) and a <em>Detail Type</em>. In <strong>Xero</strong>: Accounting → Chart of Accounts. Each has an <em>Account Code</em> (a number) and a <em>Type</em>. <strong>Rule:</strong> if you can't find a bucket for a transaction in under 5 seconds, the COA is wrong — either too bloated (90+ accounts) or missing a needed one. Healthy COA = 40-70 accounts for most small businesses.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖥 What it looks like</h2>
+        <div class="mock">
+          <div class="mock-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">app.qbo.intuit.com/chart-of-accounts</div></div>
+          <div class="app-top"><div class="app-logo"><span>QB</span> QuickBooks Online</div><div class="app-nav"><span>Dashboard</span><span>Banking</span><span>Sales</span><span>Expenses</span><span>Reports</span></div></div>
+          <div class="app-body">
+            <div class="app-side">
+              <div class="sel">▸ Chart of Accounts</div>
+              <div>  Banking</div>
+              <div>  Reconcile</div>
+              <div>  Reports</div>
+              <div>  Taxes</div>
+            </div>
+            <div class="app-content">
+              <h5>📚 Chart of Accounts · 48 active</h5>
+              <table class="app-table">
+                <tr><th>Name</th><th>Type</th><th>Detail Type</th><th class="num">Balance</th></tr>
+                <tr><td>Checking — BofA</td><td>Bank</td><td>Checking</td><td class="num pos">$ 42,318.07</td></tr>
+                <tr><td>Accounts Receivable</td><td>Asset</td><td>A/R</td><td class="num pos">$ 18,450.00</td></tr>
+                <tr><td>Credit Card — Amex</td><td>Credit Card</td><td>Credit Card</td><td class="num neg">$ (3,201.42)</td></tr>
+                <tr><td>Sales Revenue</td><td>Income</td><td>Service/Fee Income</td><td class="num">—</td></tr>
+                <tr><td>Software &amp; Subscriptions</td><td>Expense</td><td>Office Expenses</td><td class="num">—</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🪜 Step-by-step: review a new client's COA</h2>
+        <ol class="step-list">
+          <li>Export the COA to CSV.</li>
+          <li>Count the rows. Over 100? Likely bloated.</li>
+          <li>Look for duplicates: "Office Supplies" and "Office Expense" — merge them.</li>
+          <li>Check every Bank/Credit Card account is reconciled (balance matches the bank).</li>
+          <li>Make sure each Income account maps to a real revenue stream.</li>
+          <li>Save the audit and bring it to your kickoff call.</li>
+        </ol>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🚫 Common mistakes</h2>
+        <ul>
+          <li>Creating a brand-new account every time you don't know where something goes. Bloats the COA fast.</li>
+          <li>Using "Ask My Accountant" forever as a parking lot.</li>
+          <li>Mixing Cost of Goods Sold (COGS) with regular Expenses — destroys gross margin reporting.</li>
+          <li>Deleting an account that has transactions. In QB it'll become "inactive"; in Xero you get warnings.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🎭 Scenario</h2>
+        <div class="scenario">Client texts: "Why is my profit so low this month?" You open the P&amp;L and see <em>$8,400 in "Uncategorized Expense"</em>. You spend 20 minutes recategorizing into the right buckets — profit jumps back up because half of it was actually an owner draw, not an expense. <strong>The COA was right; the categorization was lazy.</strong></div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🧠 Memory Hook</h2>
+        <div class="callout"><strong>"ALEIE"</strong> — Assets, Liabilities, Equity, Income, Expenses. The five buckets every transaction must land in.</div>
+      </div>
+
+      <div class="quiz" data-quiz="coa" data-next="ar"><h3>📝 Quiz — pass 80% to unlock Lesson 2</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="coa">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 2: AR / INVOICING -->
+    <section class="section" id="ar">
+      <div class="row"><span class="label accent">Lesson 2</span><span class="label">Money coming in</span></div>
+      <h1>💸 Invoicing &amp; Accounts Receivable</h1>
+      <p><strong>Objective:</strong> Master the customer money flow — quote, invoice, payment, deposit, matched.</p>
+      <p><strong>Goal:</strong> Zero invoices over 60 days unpaid without a documented chase.</p>
+
+      <div class="card">
+        <h2>📖 Description</h2>
+        <p><strong>Accounts Receivable (AR)</strong> = money customers owe you. The lifecycle is: <em>Estimate → Invoice → Payment received → Deposit to bank → Bank match</em>. The faster you get from invoice to bank deposit, the healthier the cash flow.</p>
+      </div>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>You let your friend borrow $5 for lunch. You wrote it on a sticky note: "Ben owes me $5." That sticky note is an <strong>invoice</strong>. The pile of all your sticky notes is <strong>Accounts Receivable</strong>. When Ben pays you back, you tear up the sticky note. If you forget to tear it up, you think Ben still owes you — and you'd ask twice.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>You and friends split a restaurant tab. One person pays the whole bill and Venmos everyone for their share. The list of pending Venmo requests is <strong>AR</strong>. When each person pays you back and the money hits your bank, you mark the request "paid." If you don't track who paid, you might forget your money — same risk as bookkeeping.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">💸 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB Online</strong>: + New → Invoice (auto-numbered, emailable, online-payable). When the customer pays, Receive Payment → deposit to Undeposited Funds, then group into a real deposit that matches the bank. In <strong>Xero</strong>: Sales → New Invoice (cleaner UI; default payment via Stripe/GoCardless). Xero auto-matches the bank deposit when the reference matches. <strong>Rule:</strong> Never delete a paid invoice — void it. Deletion breaks the audit trail.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖥 The Xero invoice screen</h2>
+        <div class="mock">
+          <div class="mock-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">go.xero.com/AccountsReceivable/Invoice</div></div>
+          <div class="app-top"><div class="app-logo"><span>Xe</span> Xero</div><div class="app-nav"><span>Dashboard</span><span>Business</span><span>Accounting</span><span>Contacts</span><span>Reports</span></div></div>
+          <div class="app-body">
+            <div class="app-side">
+              <div>  Sales overview</div>
+              <div class="sel">▸ Invoices</div>
+              <div>  Quotes</div>
+              <div>  Customers</div>
+              <div>  Products &amp; services</div>
+            </div>
+            <div class="app-content">
+              <h5>💸 Invoices — Outstanding $18,450</h5>
+              <table class="app-table">
+                <tr><th>#</th><th>Customer</th><th>Due</th><th>Status</th><th class="num">Amount</th></tr>
+                <tr><td>INV-1041</td><td>Acme Dental</td><td>May 30</td><td><span class="label good">Sent</span></td><td class="num">$ 3,200.00</td></tr>
+                <tr><td>INV-1042</td><td>BetaCo Realty</td><td>May 18</td><td><span class="label warn">Overdue 4d</span></td><td class="num">$ 1,850.00</td></tr>
+                <tr><td>INV-1037</td><td>Delta Fitness</td><td>Apr 12</td><td><span class="label bad">Overdue 40d</span></td><td class="num">$ 6,900.00</td></tr>
+                <tr><td>INV-1043</td><td>Echo Salon</td><td>Jun 05</td><td><span class="label">Draft</span></td><td class="num">$ 6,500.00</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🪜 The collection cadence</h2>
+        <ol class="step-list">
+          <li>Day 0 — invoice sent with clear due date and online pay link.</li>
+          <li>Day 3 before due — friendly reminder ("just a heads up").</li>
+          <li>Day 0 due — auto-reminder ("due today").</li>
+          <li>Day 7 overdue — call or personal email, not template.</li>
+          <li>Day 14 — late-fee notice + service-hold warning.</li>
+          <li>Day 30 — escalate to owner. Pause work.</li>
+          <li>Day 60 — collections or write-off conversation.</li>
+        </ol>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🚫 Common mistakes</h2>
+        <ul>
+          <li>Sending an invoice without a due date. "Net 30" must be on the invoice.</li>
+          <li>Marking an invoice "paid" by hand without matching the bank deposit — duplicates the income.</li>
+          <li>Skipping Undeposited Funds in QB — the bank reconcile breaks.</li>
+          <li>Editing an issued invoice (changing the amount) — issue a credit note instead.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🎭 Scenario</h2>
+        <div class="scenario">A client says "Delta Fitness hasn't paid the $6,900 invoice from April." You open Xero → see the invoice is at Overdue 40 days → check the activity log → the auto-reminder was disabled on this contact. You re-enable reminders, send a personal email referencing the original PO number, and the payment lands in 4 days. <strong>The system was working — it was switched off for this one contact.</strong></div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🧠 Memory Hook</h2>
+        <div class="callout"><strong>"QIPDM"</strong> — Quote, Invoice, Payment, Deposit, Match. The five steps from sale to clean books.</div>
+      </div>
+
+      <div class="quiz" data-quiz="ar" data-next="ap"><h3>📝 Quiz — pass 80% to unlock Lesson 3</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="ar">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 3: AP -->
+    <section class="section" id="ap">
+      <div class="row"><span class="label accent">Lesson 3</span><span class="label">Money going out</span></div>
+      <h1>📥 Bills &amp; Accounts Payable</h1>
+      <p><strong>Objective:</strong> Manage vendor bills cleanly — capture, code, approve, pay, match.</p>
+      <p><strong>Goal:</strong> Zero duplicate bills paid, every bill linked to a receipt.</p>
+
+      <div class="card">
+        <h2>📖 Description</h2>
+        <p><strong>Accounts Payable (AP)</strong> = money you owe vendors. The lifecycle is: <em>Bill received → Capture → Code to account → Approve → Pay → Match to bank</em>. Both QB and Xero accept emailed bills (forward to a magic email address) and use OCR to fill them in.</p>
+      </div>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>Your school gives you a permission slip — "Bring $20 for the field trip by Friday." You stick it on the fridge. <strong>That's a bill.</strong> The fridge full of permission slips is <strong>Accounts Payable</strong>. When you bring the $20 and the teacher signs, you take the slip down. If you forget, you can't go on the trip.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Your monthly stack of bills — electric, internet, gym. They each have a due date. You usually pay them in one sitting on the 1st. If you miss one, you get a late fee. <strong>AP</strong> is the same — group them up, pay on a schedule, never miss a due date, and don't pay the same one twice.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">📥 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB</strong>: + New → Bill. Forward bills to your <em>quickbooks@intuit.com</em>-style address. Receipts → OCR → Match. In <strong>Xero</strong>: forward to your unique <em>files@xero.com</em> address — Xero pulls vendor, amount, date automatically with Hubdoc. <strong>Rule:</strong> Never pay a bill that isn't in the system first. Recording payment without the bill duplicates expenses or hides them. Every bill must have a receipt attached for audit.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🚫 Common mistakes</h2>
+        <ul>
+          <li>Paying twice because Bill Pay and bank feed both got categorized.</li>
+          <li>Coding a credit card payment to "Credit Card Expense" — that turns a balance sheet movement into a fake expense.</li>
+          <li>Forgetting to attach the receipt PDF — audit nightmare.</li>
+          <li>Marking a bill paid manually when it actually bounced.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🧠 Memory Hook</h2>
+        <div class="callout"><strong>"BCAP-M"</strong> — Bill, Code, Approve, Pay, Match. Five steps from invoice to clean books.</div>
+      </div>
+
+      <div class="quiz" data-quiz="ap" data-next="bank"><h3>📝 Quiz — pass 80% to unlock Lesson 4</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="ap">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 4: BANK FEEDS & RECONCILE -->
+    <section class="section" id="bank">
+      <div class="row"><span class="label accent">Lesson 4</span><span class="label">The truth check</span></div>
+      <h1>🏦 Bank Feeds &amp; Reconciliation</h1>
+      <p><strong>Objective:</strong> Match every line in the books to a line on the bank statement.</p>
+      <p><strong>Goal:</strong> Books balanced to the penny, every month, before the 10th.</p>
+
+      <div class="card">
+        <h2>📖 Description</h2>
+        <p><strong>Bank feeds</strong> auto-pull every transaction from the bank into QB/Xero. <strong>Reconciliation</strong> = confirming each transaction in the books matches the bank statement. If the ending balance in the books = the ending balance on the statement, you're reconciled.</p>
+      </div>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>You and your sister both keep a list of the chores you each did. At the end of the week, you compare lists. If yours says you did 8 chores but Mom's list only shows 6, somebody's wrong — and you have to find which two chores don't match. That's <strong>reconciliation</strong>: comparing your list to the official list and fixing the differences.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Checking your bank statement against your own spending notes. You wrote down what you spent each day; the bank shows what actually cleared. You compare line by line. Charges you don't recognize? Fraud. Notes you wrote that didn't clear? Pending. Reconciliation in books is the same routine, but mandatory and monthly.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏦 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB</strong>: Banking → For Review screen → Add / Match / Find Match for each line. Then Reconcile → enter statement ending balance and date → check off transactions until difference = $0. In <strong>Xero</strong>: bank feed shows on the dashboard with green "Reconcile" buttons — one click per line. Xero is generally faster for reconcile, QB has more powerful rules. <strong>Rule:</strong> Never "force" a reconcile by entering a fake adjustment to close it out — find the real difference.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖥 Bank reconcile screen</h2>
+        <div class="mock">
+          <div class="mock-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">go.xero.com/Bank/BankAccounts/Reconcile</div></div>
+          <div class="app-top"><div class="app-logo"><span>Xe</span> Xero · Reconcile</div><div class="app-nav"><span>Statement</span><span>Match</span><span>Create</span><span>Transfer</span></div></div>
+          <div class="app-body">
+            <div class="app-side">
+              <div>  BofA Checking</div>
+              <div class="sel">▸ Reconcile (42)</div>
+              <div>  Account Transactions</div>
+              <div>  Statements</div>
+            </div>
+            <div class="app-content">
+              <h5>🏦 BofA Checking · 42 lines to reconcile</h5>
+              <table class="app-table">
+                <tr><th>Date</th><th>Description</th><th class="num">Spent</th><th class="num">Received</th><th>Match</th></tr>
+                <tr><td>May 18</td><td>STRIPE PAYOUT</td><td></td><td class="num pos">$ 3,200.00</td><td><span class="label good">✓ INV-1041</span></td></tr>
+                <tr><td>May 17</td><td>VERIZON BILL</td><td class="num neg">$ 148.92</td><td></td><td><span class="label">Suggest: Bill 220</span></td></tr>
+                <tr><td>May 15</td><td>UBER *EATS</td><td class="num neg">$ 38.10</td><td></td><td><span class="label warn">Needs code</span></td></tr>
+                <tr><td>May 12</td><td>UNKNOWN PMT</td><td></td><td class="num pos">$ 480.00</td><td><span class="label bad">No match</span></td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🚫 Common mistakes</h2>
+        <ul>
+          <li>Letting the For Review queue pile up. Catch up = 6-10 hours of pain.</li>
+          <li>Creating bank rules that auto-categorize everything — including transactions that should be reviewed.</li>
+          <li>Forcing reconcile with an adjustment journal. The difference is real; find it.</li>
+          <li>Reconciling a credit card to the statement date but transactions are still in transit — wait 2 days.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🧠 Memory Hook</h2>
+        <div class="callout"><strong>"Match before you make."</strong> Always look for an existing bill/invoice before creating a new transaction from the bank feed.</div>
+      </div>
+
+      <div class="quiz" data-quiz="bank" data-next="reports"><h3>📝 Quiz — pass 80% to unlock Lesson 5</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="bank">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 5: REPORTS -->
+    <section class="section" id="reports">
+      <div class="row"><span class="label accent">Lesson 5</span><span class="label">Tell the story</span></div>
+      <h1>📊 The Big Three Reports</h1>
+      <p><strong>Objective:</strong> Read a P&amp;L, Balance Sheet, and Cash Flow without being scared.</p>
+      <p><strong>Goal:</strong> Explain to a client in plain English why this month was good or bad.</p>
+
+      <div class="card">
+        <h2>📖 Description</h2>
+        <p><strong>P&amp;L (Profit &amp; Loss)</strong> = Did we make money this period? <strong>Balance Sheet</strong> = What do we own and owe right now? <strong>Cash Flow</strong> = Where did the actual cash move? You can have profit on paper and still run out of cash — that's why all three matter.</p>
+      </div>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>Three report cards for the same kid: <em>P&amp;L</em> = your grades this semester (did you do well?). <em>Balance Sheet</em> = a photo of your room right now (what's in there, how messy is it?). <em>Cash Flow</em> = a video of you moving stuff in and out of your room all semester (where did everything actually go?). Same kid, three angles.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>You bought a $1,200 phone on a 12-month payment plan. Your <em>budget app</em> (P&amp;L) shows you "spent" $100 this month. Your <em>net worth tracker</em> (Balance Sheet) still shows you owe $1,100. Your <em>checking account</em> (Cash Flow) only moved $100. Three views, all true at the same time.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">📊 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB</strong>: Reports → P&amp;L, Balance Sheet, Statement of Cash Flows. Use cash basis vs accrual toggle — cash basis = when money moved; accrual = when work happened. In <strong>Xero</strong>: Reports → Profit and Loss, Balance Sheet, Cash Summary. Both let you compare to last month/year, filter by tracking category. <strong>Rule:</strong> Always send all 3 reports together at month-end. P&amp;L alone is misleading.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖥 P&amp;L snapshot</h2>
+        <div class="mock">
+          <div class="mock-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url">app.qbo.intuit.com/reports/profit-and-loss</div></div>
+          <div class="app-top"><div class="app-logo"><span>QB</span> Profit &amp; Loss — May 2026</div><div class="app-nav"><span>Customize</span><span>Email</span><span>Export</span></div></div>
+          <div class="app-body">
+            <div class="app-side">
+              <div class="sel">▸ Profit &amp; Loss</div>
+              <div>  Balance Sheet</div>
+              <div>  Cash Flow</div>
+              <div>  AR Aging</div>
+              <div>  AP Aging</div>
+            </div>
+            <div class="app-content">
+              <h5>📊 P&amp;L May 1–22, 2026</h5>
+              <table class="app-table">
+                <tr><th>Account</th><th class="num">Amount</th></tr>
+                <tr><td><strong>Income</strong></td><td></td></tr>
+                <tr><td>&nbsp;&nbsp;Sales Revenue</td><td class="num pos">$ 48,200</td></tr>
+                <tr><td>&nbsp;&nbsp;Service Fees</td><td class="num pos">$ 12,300</td></tr>
+                <tr><td><strong>Gross Income</strong></td><td class="num pos"><strong>$ 60,500</strong></td></tr>
+                <tr><td><strong>Expenses</strong></td><td></td></tr>
+                <tr><td>&nbsp;&nbsp;Payroll</td><td class="num neg">$ 24,800</td></tr>
+                <tr><td>&nbsp;&nbsp;Software &amp; Subs</td><td class="num neg">$ 3,420</td></tr>
+                <tr><td>&nbsp;&nbsp;Rent</td><td class="num neg">$ 4,200</td></tr>
+                <tr><td>&nbsp;&nbsp;Other</td><td class="num neg">$ 8,930</td></tr>
+                <tr><td><strong>Net Income</strong></td><td class="num pos"><strong>$ 19,150</strong></td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2>🧠 Memory Hook</h2>
+        <div class="callout"><strong>"PBC"</strong> — Profit (P&amp;L), Balance (Sheet), Cash (Flow). Send all three or none.</div>
+      </div>
+
+      <div class="quiz" data-quiz="reports" data-next="tax"><h3>📝 Quiz — pass 80% to unlock Lesson 6</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="reports">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 6: TAX -->
+    <section class="section" id="tax">
+      <div class="row"><span class="label accent">Lesson 6</span><span class="label">Don't get fined</span></div>
+      <h1>🧾 Sales Tax · GST · VAT</h1>
+      <p><strong>Objective:</strong> Apply the right tax to the right transaction in the right jurisdiction.</p>
+      <p><strong>Goal:</strong> Tax return prepared from clean books, not 3 days of cleanup.</p>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>When you buy a candy bar for $1, the cashier rings it up as $1.07. The 7¢ isn't the store's money — they have to give it to the government. <strong>Sales tax</strong> works the same in business: you collect it from customers and it sits in a special bucket until tax day, when you send it to the government.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Imagine you sell lemonade at a stand and your dad tells you "10¢ of every cup is for the city." You start a second jar labeled "City Money." At the end of the week, your dad takes that jar to City Hall. If you mix the city jar with your own profit jar, you'll spend the city's money by accident and owe a fine. Books work the same — sales tax must be tracked separately.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🧾 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB</strong>: Taxes → Sales Tax Center — auto-calculates by ZIP. Invoices automatically apply the right rate. In <strong>Xero</strong>: GST/VAT settings → each line item picks a tax rate. Reports → Sales Tax Report shows what you owe. <strong>Rule:</strong> Sales tax is a <em>liability</em>, not income. It sits on the Balance Sheet, not the P&amp;L. If you see "Sales Tax" on the P&amp;L, it's miscoded.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🚫 Common mistakes</h2>
+        <ul>
+          <li>Forgetting nexus — selling in another state triggers sales tax there.</li>
+          <li>Coding tax as income; it inflates revenue and tax bill.</li>
+          <li>Not filing the "zero return" — even if you owe $0 you still must file.</li>
+          <li>Mixing taxable and non-taxable items without tax codes.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:1rem"><h2>🧠 Memory Hook</h2><div class="callout"><strong>"Tax is the city's jar."</strong> Always a liability, never income.</div></div>
+
+      <div class="quiz" data-quiz="tax" data-next="payroll"><h3>📝 Quiz — pass 80% to unlock Lesson 7</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="tax">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 7: PAYROLL -->
+    <section class="section" id="payroll">
+      <div class="row"><span class="label accent">Lesson 7</span><span class="label">People &amp; pay</span></div>
+      <h1>👷 Payroll Basics</h1>
+      <p><strong>Objective:</strong> Run payroll cleanly so employees are paid right, on time, and the government is happy.</p>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>Your allowance is $20 a week. But Mom takes out $2 for the family vacation fund, $1 for taxes she "explains later," and a quarter for the dog's birthday gift. You actually get $16.75. <strong>Payroll</strong> is the grown-up version — pay starts at one number but lots gets taken out before the worker sees the rest.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Look at your last paystub: <em>Gross pay $1,200, Federal tax -$140, State tax -$45, Social Security -$74, Medicare -$17, Health insurance -$80, Net pay $844</em>. Six pieces, one paycheck. The employer also pays its own share of taxes you don't even see. Payroll is choreographing all those pieces.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">👷 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p><strong>QB Payroll</strong> is built-in (USA-focused), auto-files federal &amp; state taxes. <strong>Xero Payroll</strong> is built-in for AU/NZ/UK; in the US, Xero uses Gusto integration. Both auto-create journal entries when a pay run is finalized. <strong>Rule:</strong> Never edit a journal entry from payroll by hand. Fix in the payroll module so the next run is correct.</p>
+        </div>
+      </div>
+
+      <div class="card"><h2>🧠 Memory Hook</h2><div class="callout"><strong>"Gross → Deductions → Net + Employer share."</strong> Four pieces, never three.</div></div>
+
+      <div class="quiz" data-quiz="payroll" data-next="multi"><h3>📝 Quiz — pass 80% to unlock Lesson 8</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="payroll">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 8: MULTI-CURRENCY -->
+    <section class="section" id="multi">
+      <div class="row"><span class="label accent">Lesson 8</span><span class="label">Going global</span></div>
+      <h1>🌍 Multi-currency</h1>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>You traded baseball cards with a kid in another country. A Mickey Mantle worth $100 here might be worth ¥15,000 there. When you trade, you also have to track today's exchange rate — because tomorrow's rate is different. That's <strong>multi-currency</strong>: every trade has two prices, one in each country.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>You used your Chase card in Paris. The charge shows €50 on the receipt but $54.12 on your statement because of the conversion rate that day. Your statement records both. Multi-currency books do the same: original currency, conversion rate, and your home currency value, all stored.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🌍 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>Both apps support multi-currency (an upgrade in QB; standard in Xero Established plan). When you invoice a UK client in GBP, the bill records the GBP amount + today's USD value. When they pay later at a different rate, you get an "FX gain or loss" that auto-posts. <strong>Rule:</strong> Once multi-currency is turned on you can't turn it off in QB. Decide carefully.</p>
+        </div>
+      </div>
+
+      <div class="quiz" data-quiz="multi" data-next="budget"><h3>📝 Quiz — pass 80% to unlock Lesson 9</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="multi">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 9: BUDGETS -->
+    <section class="section" id="budget">
+      <div class="row"><span class="label accent">Lesson 9</span><span class="label">Look ahead</span></div>
+      <h1>🎯 Budgets &amp; Forecasting</h1>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>You want a $400 bike. You get $20 a week allowance. You plan: "If I save $15 and spend $5 each week, I'll have the bike in 27 weeks." That plan is a <strong>budget</strong>. If Week 4 you only saved $10, you're "off budget" and need to make it up.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>Vacation budget: "$2,500 for the trip — $800 flight, $1,000 hotel, $400 food, $300 fun." Every time you swipe the card on the trip, you check against the buckets. Business budgeting is exactly this, just for a year and with more buckets. The variance report compares plan to actual.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🎯 <span>How This Applies in QB &amp; Xero</span><span class="badge-mini">3</span></div>
+          <p>In <strong>QB</strong>: Settings → Budgets → set monthly targets per account, then run Budget vs Actual report. In <strong>Xero</strong>: Reports → Budget Manager → simpler interface, multiple budgets per file (e.g., "Conservative" vs "Aggressive"). <strong>Rule:</strong> Set budgets before the year starts. Mid-year budgets are wish lists.</p>
+        </div>
+      </div>
+
+      <div class="quiz" data-quiz="budget" data-next="vs"><h3>📝 Quiz — pass 80% to unlock Lesson 10</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="budget">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- LESSON 10: VS -->
+    <section class="section" id="vs">
+      <div class="row"><span class="label accent">Lesson 10</span><span class="label">Side by side</span></div>
+      <h1>⚔️ QuickBooks vs Xero</h1>
+
+      <div class="three-ways">
+        <div class="way">
+          <div class="way-title">🧒 <span>Like You're 10</span><span class="badge-mini">1</span></div>
+          <p>Two pizza places — same pizza but different vibes. One is bigger, has more toppings, costs more, sometimes overwhelming. The other is simpler, cheaper, friendlier. Both make great pizza. <strong>QB is the big chain, Xero is the indie spot.</strong> Pick based on what your client actually needs.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">🏠 <span>Everyday Example</span><span class="badge-mini">2</span></div>
+          <p>iPhone vs Android. Both are great. iPhone (QB) is dominant in the US, has more third-party apps that "just work," but locks you in. Android (Xero) is open, simpler UI for some users, dominant outside the US. The "best" depends on the user, not the device.</p>
+        </div>
+        <div class="way">
+          <div class="way-title">⚔️ <span>How This Applies for VAs</span><span class="badge-mini">3</span></div>
+          <p>Recommend <strong>QB</strong> if: US-based client, needs 1099 contractor support, complex inventory, payroll deeply integrated. Recommend <strong>Xero</strong> if: simpler UI desired, multi-currency baseline, AU/NZ/UK client, accountant-friendly, modern feel. Master both — clients use both.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Side-by-side cheat sheet</h2>
+        <div class="table-wrap">
+          <table class="compare">
+            <tr><th>Feature</th><th>QuickBooks</th><th>Xero</th></tr>
+            <tr><td>Bank feed reconcile</td><td>Good (rules engine)</td><td class="check">Faster, cleaner UI</td></tr>
+            <tr><td>Multi-currency</td><td>Paid add-on</td><td class="check">Standard on Established</td></tr>
+            <tr><td>Payroll (US)</td><td class="check">Built-in</td><td>Via Gusto</td></tr>
+            <tr><td>Inventory</td><td class="check">Strong</td><td class="mid">Basic; pair with apps</td></tr>
+            <tr><td>Mobile app</td><td class="check">Mature</td><td class="check">Mature</td></tr>
+            <tr><td>Bookkeeper UI</td><td class="mid">Cluttered</td><td class="check">Cleaner</td></tr>
+            <tr><td>1099 contractor flow</td><td class="check">Native</td><td class="mid">Workaround</td></tr>
+            <tr><td>Marketplace apps</td><td class="check">700+</td><td class="check">1000+</td></tr>
+            <tr><td>Price (mid-tier, 2026)</td><td>$60-90/mo</td><td>$40-78/mo</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="quiz" data-quiz="vs" data-next=""><h3>📝 Final quiz — pass 80% to earn your master badge</h3></div>
+      <div class="card" style="margin-top:1rem"><h3>💪 Confidence check</h3><div class="confidence" data-conf="vs">
+        <button class="conf-btn" data-v="1">😬 Lost</button><button class="conf-btn" data-v="2">🤔 Shaky</button><button class="conf-btn" data-v="3">🙂 Okay</button><button class="conf-btn" data-v="4">😎 Solid</button><button class="conf-btn" data-v="5">🦸 Could teach this</button>
+      </div></div>
+    </section>
+
+    <!-- TOOLKIT: HYGIENE -->
+    <section class="section" id="hygiene">
+      <h1>🧼 Month-End Close Checklist</h1>
+      <p>Use this every month. Score: <span id="hygiene-score">0 / 0</span></p>
+      <ul class="checklist" data-key="hygiene">
+        <li><input type="checkbox"> All bank feeds pulled through last day of month</li>
+        <li><input type="checkbox"> Every bank/credit card reconciled to statement</li>
+        <li><input type="checkbox"> AR aging reviewed; collections actions noted</li>
+        <li><input type="checkbox"> AP aging reviewed; pay run scheduled</li>
+        <li><input type="checkbox"> Undeposited funds cleared (or explained)</li>
+        <li><input type="checkbox"> "Uncategorized Expense" / "Ask My Accountant" emptied</li>
+        <li><input type="checkbox"> Sales tax liability balance equals filing report</li>
+        <li><input type="checkbox"> Payroll journals look correct on Balance Sheet</li>
+        <li><input type="checkbox"> Owner draws/contributions posted to Equity correctly</li>
+        <li><input type="checkbox"> Inventory adjusted (if applicable)</li>
+        <li><input type="checkbox"> Loan interest split from principal</li>
+        <li><input type="checkbox"> P&amp;L, Balance Sheet, Cash Flow generated &amp; saved</li>
+        <li><input type="checkbox"> Variance vs budget reviewed</li>
+        <li><input type="checkbox"> Books locked / period closed</li>
+        <li><input type="checkbox"> Client report email sent with the 3 PDFs attached</li>
+      </ul>
+    </section>
+
+    <!-- TOOLKIT: TEMPLATES -->
+    <section class="section" id="templates">
+      <h1>📋 Copy-Paste Templates</h1>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Friendly overdue reminder</h3>
+          <div class="tmpl">Hi {{first_name}},
+
+Hope you're doing well. Just a heads up that invoice {{inv_num}} for ${{amount}} is now {{days}} days past its due date.
+
+I've included the invoice and a one-click pay link below. If you've already sent payment, please ignore — and let me know the reference so I can match it.
+
+Pay now: {{pay_link}}
+
+Thanks so much!
+{{your_name}}<button class="copy-btn" onclick="copyMe(this)">Copy</button></div>
+        </div>
+        <div class="card">
+          <h3>Month-end report email</h3>
+          <div class="tmpl">Hi {{client_name}},
+
+Books for {{month}} are closed. Three reports attached:
+
+1. Profit &amp; Loss — Net income $ {{net_income}}, {{up_down}} vs last month.
+2. Balance Sheet — Total assets $ {{assets}}; equity $ {{equity}}.
+3. Cash Flow — Cash on hand $ {{cash}}.
+
+Highlights:
+• {{highlight_1}}
+• {{highlight_2}}
+
+Want a 30-min walkthrough? Pick a slot: {{cal_link}}
+
+— {{your_name}}<button class="copy-btn" onclick="copyMe(this)">Copy</button></div>
+        </div>
+        <div class="card">
+          <h3>Asking client for missing receipt</h3>
+          <div class="tmpl">Hi {{first_name}},
+
+I've got a few transactions on the {{card}} that I can't categorize without a receipt:
+
+• {{date}} · {{vendor}} · $ {{amount}}
+• {{date}} · {{vendor}} · $ {{amount}}
+
+If you can forward the receipts (or just tell me the purpose), I'll get them coded today. The faster they're in, the cleaner your tax position.
+
+Thanks!<button class="copy-btn" onclick="copyMe(this)">Copy</button></div>
+        </div>
+        <div class="card">
+          <h3>Sales-tax-due alert</h3>
+          <div class="tmpl">Hi {{client_name}},
+
+Sales tax for {{period}} is due {{due_date}}.
+
+• Taxable sales: $ {{tax_sales}}
+• Tax collected: $ {{tax_collected}}
+• Filing due: $ {{tax_due}}
+
+Pay portal: {{state_url}}
+
+Want me to file it? Reply "go."<button class="copy-btn" onclick="copyMe(this)">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLKIT: KPIS -->
+    <section class="section" id="kpis">
+      <h1>📈 Bookkeeper KPI Dashboard</h1>
+      <p>What a clean book looks like at a glance.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="l">Days to close</div><div class="v">7</div><div class="d up">▲ from 12</div></div>
+        <div class="kpi"><div class="l">Uncategorized $</div><div class="v">$0</div><div class="d up">▼ from $8,400</div></div>
+        <div class="kpi"><div class="l">AR over 60d</div><div class="v">2</div><div class="d down">▲ from 1</div></div>
+        <div class="kpi"><div class="l">Bank recon diff</div><div class="v">$0.00</div><div class="d up">balanced</div></div>
+        <div class="kpi"><div class="l">Cash runway</div><div class="v">4.2 mo</div><div class="d up">healthy</div></div>
+        <div class="kpi"><div class="l">% expenses with receipt</div><div class="v">97%</div><div class="d up">audit-ready</div></div>
+      </div>
+    </section>
+
+    <!-- TOOLKIT: RECOVERY -->
+    <section class="section" id="recovery">
+      <h1>🛟 Mistake Recovery Playbook</h1>
+      <div class="card">
+        <h3>I deleted a paid invoice</h3>
+        <p>Check the audit log (QB: Reports → Audit Log; Xero: History &amp; Notes). Recreate the invoice with the original number and date. Re-receive the payment. Re-match it to the deposit. Note the fix in the period notes.</p>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>The bank reconcile is off by a weird amount</h3>
+        <p>Search for that exact amount in the bank feed AND in journal entries. Often it's a duplicate or a transposed digit ($1,247 vs $1,427 = $180 off). Compare last month's beginning balance to this month's ending and trace the gap.</p>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Sales tax liability doesn't match the filing report</h3>
+        <p>Check for manual journal entries to the Sales Tax Payable account. 99% of the time someone "fixed" something there. Reverse the journal, run the tax report fresh, file from there.</p>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Payroll posted to wrong period</h3>
+        <p>Don't edit the journal directly. Re-run payroll in the correct period in the payroll tool. The system will reverse the wrong entry and post a fresh one.</p>
+      </div>
+    </section>
+
+    <!-- TOOLKIT: REDFLAGS -->
+    <section class="section" id="redflags">
+      <h1>🚩 Red Flags Cheat Sheet</h1>
+      <div class="grid grid-2">
+        <div class="card"><h3>🚩 Negative bank balance in books</h3><p>Either a missed deposit or a duplicated payment. Don't ignore.</p></div>
+        <div class="card"><h3>🚩 "Suspense" / "Ask My Accountant" growing</h3><p>Means transactions are being parked, not coded. Should hit zero monthly.</p></div>
+        <div class="card"><h3>🚩 Owner reimbursing themselves with no receipt</h3><p>Audit risk. Require receipts &gt; $75.</p></div>
+        <div class="card"><h3>🚩 Same vendor with 3 spellings</h3><p>"Amzn", "AMAZON.COM", "Amazon Web Services" — merge.</p></div>
+        <div class="card"><h3>🚩 Loan principal coded as expense</h3><p>Inflates expenses, hides liability balance.</p></div>
+        <div class="card"><h3>🚩 Sales Tax sitting on the P&amp;L</h3><p>It's a liability. Move it.</p></div>
+      </div>
+    </section>
+
+    <!-- TOOLKIT: FLASHCARDS -->
+    <section class="section" id="flash">
+      <h1>🎴 Flashcards — tap to flip</h1>
+      <div class="flashes" id="flashes"></div>
+    </section>
+
+    <!-- TOOLKIT: BADGES -->
+    <section class="section" id="badges">
+      <h1>🏆 Achievement Badges</h1>
+      <div class="badges-grid" id="badges-grid"></div>
+    </section>
+
+    <!-- TOOLKIT: CONFIDENCE -->
+    <section class="section" id="confidence">
+      <h1>💪 Confidence Self-Rating</h1>
+      <p>Honest self-ratings build the fastest. Anything below ⭐⭐⭐ → revisit.</p>
+      <div id="confidence-tracker"></div>
+    </section>
+
+    <div class="footer">QB &amp; Xero Mastery for VAs · Self-paced · Built for 2026</div>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "qb-xero-mastery-v1";
+const defaultState = { quizScores:{}, unlocked:{coa:true}, earnedBadges:{}, confidence:{}, hygiene:{} };
+let state = (()=>{ try{ return Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY))||{}); }catch(_){ return {...defaultState} } })();
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_){} }
+
+const QUIZZES = {
+  coa:[
+    {q:"How many account types are there?", opts:["3","5","7","12"], a:1, why:"Assets, Liabilities, Equity, Income, Expenses."},
+    {q:"A healthy Chart of Accounts for a small business is about…", opts:["10 accounts","40-70 accounts","200+ accounts","Doesn't matter"], a:1, why:"Bloat = unusable."},
+    {q:"COGS belongs in…", opts:["Expenses (regular)","A separate group above expenses","Income","Liabilities"], a:1, why:"It's tracked separately so you can calculate gross margin."},
+    {q:"Memory hook for this lesson?", opts:["ALEIE","BANT","QIPDM","TWEEP"], a:0, why:"Assets, Liabilities, Equity, Income, Expenses."},
+    {q:"You can't find a bucket for a transaction. You should…", opts:["Make a new account","Park it in Ask My Accountant temporarily","Delete it","Code it to Sales"], a:1, why:"Then resolve at month-end with the owner."},
+  ],
+  ar:[
+    {q:"Accounts Receivable is…", opts:["Money you owe","Money customers owe you","Inventory","Expenses"], a:1, why:"Customer money expected."},
+    {q:"Memory hook for AR lifecycle?", opts:["QIPDM","BANT","SAFE","TWEEP"], a:0, why:"Quote, Invoice, Payment, Deposit, Match."},
+    {q:"You should never…", opts:["Send an invoice","Delete a paid invoice","Email a reminder","Use Stripe"], a:1, why:"Void instead — keeps audit trail."},
+    {q:"Invoices over 60 days…", opts:["Are normal","Need a documented chase","Should be deleted","Reduce taxes"], a:1, why:"Cash flow lifeline."},
+    {q:"In QB, payments often pass through…", opts:["Sales Tax Payable","Undeposited Funds","Equity","Inventory"], a:1, why:"Holding account until deposit clears."},
+  ],
+  ap:[
+    {q:"Accounts Payable is…", opts:["Money customers owe","Money you owe vendors","Cash","Income"], a:1, why:"Vendor money you'll pay."},
+    {q:"Memory hook for AP lifecycle?", opts:["BCAP-M","SAFE","TWEEP","QIPDM"], a:0, why:"Bill, Code, Approve, Pay, Match."},
+    {q:"OCR tools (Hubdoc, QB Receipt Capture) help with…", opts:["Reading bills automatically","Sending emails","Reconciling","Tax filing"], a:0, why:"They extract vendor, date, amount."},
+    {q:"Recording payment without a bill first…", opts:["Is fine","Can duplicate or hide expenses","Speeds things up","Saves money"], a:1, why:"Always create the bill first."},
+    {q:"Bills paid by credit card should be coded to…", opts:["Credit Card Expense","The expense category, with payment from the card account","Cash","Owner Equity"], a:1, why:"CC payment is a balance sheet move, not an expense."},
+  ],
+  bank:[
+    {q:"Reconciliation means…", opts:["Sending invoices","Books match the bank statement","Filing taxes","Running payroll"], a:1, why:"Penny-for-penny."},
+    {q:"For Review queue should be cleared…", opts:["Yearly","Every 1-3 days","Once","Never"], a:1, why:"Don't let it pile up."},
+    {q:"Forcing a reconcile with a fake adjustment is…", opts:["Smart","Hiding the real problem","Required","Faster"], a:1, why:"Find the real diff."},
+    {q:"Bank rules should…", opts:["Auto-code everything","Auto-code routine items, flag the rest","Never be used","Send emails"], a:1, why:"Routine = rules; exceptions = review."},
+    {q:"Memory hook for bank feeds?", opts:["Match before you make","BANT","SAFE","ALEIE"], a:0, why:"Look for an existing match before creating new."},
+  ],
+  reports:[
+    {q:"P&L tells you…", opts:["What you own","Profit or loss for a period","Today's cash","Future plans"], a:1, why:"Income vs expenses, period view."},
+    {q:"Balance Sheet is a…", opts:["Movie","Snapshot at a point in time","Forecast","Email"], a:1, why:"Specific date, what you own/owe."},
+    {q:"Cash Flow reveals…", opts:["Customer names","Where cash actually moved","Tax rates","Inventory"], a:1, why:"Reconciles profit to cash."},
+    {q:"Memory hook?", opts:["PBC","BANT","SAFE","TWEEP"], a:0, why:"Profit, Balance, Cash."},
+    {q:"Cash basis vs accrual?", opts:["Same thing","Cash = when money moved; Accrual = when work happened","Cash is illegal","Accrual is rare"], a:1, why:"Two views of the same business."},
+  ],
+  tax:[
+    {q:"Sales tax is a…", opts:["Source of income","Liability you owe the government","Expense","Asset"], a:1, why:"You collect it on behalf of the state."},
+    {q:"Even if you owe $0 sales tax…", opts:["Skip filing","Still file a zero return","Wait next year","Email the IRS"], a:1, why:"Zero returns are still required."},
+    {q:"Coding sales tax as Income…", opts:["Reduces your liability","Inflates revenue & tax","Is best practice","Has no effect"], a:1, why:"Always a balance sheet liability."},
+    {q:"Selling into a state you don't live in might create…", opts:["Nothing","Tax nexus","Refunds","Income"], a:1, why:"Triggers sales tax registration."},
+    {q:"Memory hook?", opts:["Tax is the city's jar","SAFE","BANT","TWEEP"], a:0, why:"It's not yours."},
+  ],
+  payroll:[
+    {q:"Net pay equals gross pay minus…", opts:["Nothing","Deductions","Income tax only","Health insurance only"], a:1, why:"All deductions combined."},
+    {q:"Employer payroll taxes…", opts:["Are paid by the employee","Are paid by the employer in addition","Don't exist","Are optional"], a:1, why:"Both sides pay."},
+    {q:"Editing a payroll journal entry by hand is…", opts:["Smart","Risky — fix in payroll module instead","Standard","Required"], a:1, why:"Will break next pay run."},
+    {q:"Xero US payroll is…", opts:["Built-in","Via Gusto integration","Not available","Free"], a:1, why:"Gusto handles US payroll for Xero."},
+    {q:"Memory hook?", opts:["Gross → Deductions → Net + Employer share","BANT","SAFE","PBC"], a:0, why:"Four pieces."},
+  ],
+  multi:[
+    {q:"Multi-currency tracks…", opts:["Only USD","Original currency + home currency","Cryptocurrency","Inventory"], a:1, why:"Both prices, today's rate."},
+    {q:"FX gain/loss happens when…", opts:["You buy something","The rate changes between billing and payment","You file taxes","You add a contact"], a:1, why:"Difference posts automatically."},
+    {q:"In QB, turning on multi-currency is…", opts:["Reversible","One-way, can't be turned off","Free","Automatic"], a:1, why:"Decide carefully."},
+    {q:"In Xero, multi-currency requires…", opts:["Basic plan","Established plan","Add-on","Excel"], a:1, why:"Tier-based feature."},
+    {q:"You invoice in EUR, get paid in EUR, your home currency is USD. The books store…", opts:["Just EUR","Just USD","Both with the FX snapshot","Neither"], a:2, why:"All three pieces."},
+  ],
+  budget:[
+    {q:"A budget is…", opts:["A wish","A planned target for income/expenses","A tax form","An invoice"], a:1, why:"Plan before actuals."},
+    {q:"Best time to set a budget?", opts:["Mid-year","Before the year starts","After year-end","Random"], a:1, why:"Otherwise it's a wish list."},
+    {q:"Variance report compares…", opts:["Two banks","Budget vs actual","Two years","Two clients"], a:1, why:"That's the point."},
+    {q:"Xero lets you have…", opts:["One budget","Multiple budgets (e.g. Conservative, Aggressive)","No budgets","Only annual"], a:1, why:"Multiple scenarios."},
+    {q:"A budget without review is…", opts:["Helpful","Useless","Required","Magic"], a:1, why:"Review monthly."},
+  ],
+  vs:[
+    {q:"In the US, payroll is built into…", opts:["Xero","QuickBooks","Neither","Both equally"], a:1, why:"QB has native US payroll; Xero uses Gusto."},
+    {q:"Cleaner bank-reconcile UI?", opts:["QB","Xero","Tied","Neither"], a:1, why:"Generally Xero."},
+    {q:"More marketplace apps?", opts:["QB","Xero","Same","Neither"], a:1, why:"Slightly more on Xero in 2026."},
+    {q:"AU/NZ/UK accountants typically prefer…", opts:["QB","Xero","Either","Neither"], a:1, why:"Xero is dominant in those markets."},
+    {q:"1099 contractor flow is most native in…", opts:["QB","Xero","Both","Neither"], a:0, why:"QB does this best for US clients."},
+  ]
+};
+
+const nav = document.getElementById("nav");
+const sections = document.querySelectorAll(".section");
+nav.addEventListener("click", e=>{ const b = e.target.closest("button[data-target]"); if(b) go(b.dataset.target); });
+function go(id){
+  sections.forEach(s=>s.classList.toggle("active", s.id===id));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.target===id));
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+const ham = document.getElementById("hamburger");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+ham.addEventListener("click", ()=>{ sidebar.classList.toggle("open"); overlay.classList.toggle("show"); });
+overlay.addEventListener("click", ()=>{ sidebar.classList.remove("open"); overlay.classList.remove("show"); });
+
+function renderQuizzes(){
+  document.querySelectorAll(".quiz[data-quiz]").forEach(box=>{
+    const key = box.dataset.quiz;
+    const next = box.dataset.next;
+    const qs = QUIZZES[key];
+    if(!qs) return;
+    const passed = (state.quizScores[key]||0) >= 80;
+    let html = `<h3>📝 Quiz — pass 80% to unlock next ${passed?'<span class="label good">PASSED ✓</span>':''}</h3>`;
+    qs.forEach((Q,i)=>{
+      html += `<div class="q" data-i="${i}"><p>${i+1}. ${Q.q}</p>${Q.opts.map((o,j)=>`<label class="opt" data-j="${j}"><input type="radio" name="${key}-${i}" style="display:none"> ${o}</label>`).join("")}</div>`;
+    });
+    html += `<div class="quiz-controls"><button class="btn" data-action="submit">Submit</button><button class="btn ghost" data-action="reset">Reset</button><span class="quiz-result"></span></div>`;
+    box.innerHTML = html;
+    box.addEventListener("click", e=>{
+      const opt = e.target.closest(".opt");
+      if(opt){
+        const q = opt.closest(".q");
+        q.querySelectorAll(".opt").forEach(o=>o.classList.remove("selected","correct","wrong"));
+        opt.classList.add("selected");
+      }
+      const btn = e.target.closest("button[data-action]");
+      if(!btn) return;
+      if(btn.dataset.action==="reset"){
+        box.querySelectorAll(".opt").forEach(o=>o.classList.remove("selected","correct","wrong"));
+        box.querySelector(".quiz-result").innerHTML=""; return;
+      }
+      if(btn.dataset.action==="submit"){
+        let correct = 0;
+        qs.forEach((Q,i)=>{
+          const q = box.querySelector(`.q[data-i="${i}"]`);
+          const chosen = q.querySelector(".opt.selected");
+          q.querySelectorAll(".opt").forEach(o=>o.classList.remove("correct","wrong"));
+          if(chosen){
+            const j = parseInt(chosen.dataset.j);
+            if(j===Q.a){ chosen.classList.add("correct"); correct++; }
+            else{ chosen.classList.add("wrong"); q.querySelector(`.opt[data-j="${Q.a}"]`).classList.add("correct"); }
+          } else { q.querySelector(`.opt[data-j="${Q.a}"]`).classList.add("correct"); }
+        });
+        const pct = Math.round((correct/qs.length)*100);
+        state.quizScores[key] = pct;
+        const result = box.querySelector(".quiz-result");
+        if(pct>=80){
+          result.innerHTML = `<span class="quiz-pass">🎉 ${pct}% — Passed!</span>`;
+          if(next) state.unlocked[next] = true;
+          state.earnedBadges[key] = true;
+          confetti();
+        } else {
+          result.innerHTML = `<span class="quiz-fail">${pct}% — need 80%, try again</span>`;
+        }
+        saveState(); refreshUI();
+      }
+    });
+  });
+}
+
+const BADGE_DEFS = [
+  {k:"coa",icon:"📚",nm:"COA Architect",ds:"5 account types"},
+  {k:"ar",icon:"💸",nm:"Cash Collector",ds:"QIPDM"},
+  {k:"ap",icon:"📥",nm:"Bill Boss",ds:"BCAP-M"},
+  {k:"bank",icon:"🏦",nm:"Recon Wizard",ds:"Penny perfect"},
+  {k:"reports",icon:"📊",nm:"Report Reader",ds:"PBC"},
+  {k:"tax",icon:"🧾",nm:"Tax Tactician",ds:"City's jar"},
+  {k:"payroll",icon:"👷",nm:"Payroll Pro",ds:"4 pieces"},
+  {k:"multi",icon:"🌍",nm:"FX Friend",ds:"2 prices, 1 rate"},
+  {k:"budget",icon:"🎯",nm:"Variance Vet",ds:"Plan vs actual"},
+  {k:"vs",icon:"⚔️",nm:"Dual Wielder",ds:"QB + Xero"}
+];
+function renderBadges(){
+  const grid = document.getElementById("badges-grid");
+  if(!grid) return;
+  grid.innerHTML = BADGE_DEFS.map(b=>{
+    const earned = !!state.earnedBadges[b.k];
+    return `<div class="badge ${earned?'earned':''}"><span class="icon">${b.icon}</span><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div><div style="margin-top:.4rem"><span class="label ${earned?'good':''}">${earned?'Earned':'Locked'}</span></div></div>`;
+  }).join("");
+  document.getElementById("badges-mini").innerHTML = BADGE_DEFS.map(b=>`<span class="badge-chip ${state.earnedBadges[b.k]?'earned':''}" title="${b.nm}">${b.icon}</span>`).join("");
+}
+
+function renderProgress(){
+  const total = BADGE_DEFS.length;
+  const done = BADGE_DEFS.filter(b=>state.earnedBadges[b.k]).length;
+  const pct = Math.round((done/total)*100);
+  document.getElementById("progress-bar").style.width = pct+"%";
+  document.getElementById("progress-pct").textContent = pct+"%";
+}
+
+document.querySelectorAll(".confidence").forEach(c=>{
+  const key = c.dataset.conf;
+  const cur = state.confidence[key];
+  c.querySelectorAll(".conf-btn").forEach(b=>{
+    if(cur && parseInt(b.dataset.v)===cur) b.classList.add("selected");
+    b.addEventListener("click", ()=>{
+      c.querySelectorAll(".conf-btn").forEach(x=>x.classList.remove("selected"));
+      b.classList.add("selected");
+      state.confidence[key] = parseInt(b.dataset.v);
+      saveState(); renderConfidenceTracker();
+    });
+  });
+});
+function renderConfidenceTracker(){
+  const wrap = document.getElementById("confidence-tracker");
+  if(!wrap) return;
+  wrap.innerHTML = BADGE_DEFS.map(l=>{
+    const v = state.confidence[l.k];
+    const lbl = v?["😬 Lost","🤔 Shaky","🙂 Okay","😎 Solid","🦸 Could teach"][v-1] : "Not rated yet";
+    const color = !v?"":(v>=4?"good":(v===3?"warn":"bad"));
+    const bar = v? `${v*20}%` : "0%";
+    return `<div style="margin:.5rem 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span><strong>${l.icon} ${l.nm}</strong></span><span><span class="label ${color}">${lbl}</span></span></div><div class="progress" style="margin-top:.2rem"><div style="width:${bar};background:${v?'linear-gradient(90deg,var(--accent),var(--accent-3))':'#444'}"></div></div></div>`;
+  }).join("");
+}
+
+document.querySelectorAll(".checklist").forEach(list=>{
+  const key = list.dataset.key;
+  list.querySelectorAll("li").forEach((li,i)=>{
+    const cb = li.querySelector("input");
+    const saved = (state.hygiene[key]||{})[i];
+    if(saved){ cb.checked=true; li.classList.add("done"); }
+    li.addEventListener("click", e=>{
+      if(e.target.tagName!=="INPUT") cb.checked = !cb.checked;
+      li.classList.toggle("done", cb.checked);
+      state.hygiene[key] = state.hygiene[key]||{};
+      state.hygiene[key][i] = cb.checked;
+      saveState(); updateHygieneScore();
+    });
+  });
+});
+function updateHygieneScore(){
+  const list = document.querySelector(".checklist");
+  if(!list) return;
+  const total = list.querySelectorAll("li").length;
+  const done = list.querySelectorAll("li.done").length;
+  const el = document.getElementById("hygiene-score");
+  if(el) el.textContent = `${done} / ${total}`;
+}
+
+const FLASHES = [
+  {f:"5 account types?",b:"Assets, Liabilities, Equity, Income, Expenses (ALEIE)."},
+  {f:"AR lifecycle?",b:"Quote, Invoice, Payment, Deposit, Match (QIPDM)."},
+  {f:"AP lifecycle?",b:"Bill, Code, Approve, Pay, Match (BCAP-M)."},
+  {f:"Big three reports?",b:"P&L, Balance Sheet, Cash Flow (PBC)."},
+  {f:"Sales tax is…",b:"A liability. Never income. Lives on the Balance Sheet."},
+  {f:"Cash basis vs accrual?",b:"Cash = when money moved. Accrual = when work happened."},
+  {f:"What's Undeposited Funds?",b:"QB holding account between receiving payment and depositing to bank."},
+  {f:"COGS vs Expense?",b:"COGS = direct cost of revenue. Tracked above gross profit."},
+  {f:"Bank reconcile = balanced when…",b:"Books ending balance equals bank statement ending balance, $0 diff."},
+  {f:"FX gain/loss?",b:"Foreign-currency invoice paid at a different rate = automatic gain/loss posting."},
+  {f:"Bank rule purpose?",b:"Auto-code routine recurring items; everything else gets reviewed."},
+  {f:"Why never delete a paid invoice?",b:"Breaks audit trail. Void instead."},
+  {f:"Healthy COA size?",b:"40-70 accounts for most small businesses."},
+  {f:"Multi-currency in QB is…",b:"One-way switch. Once on, can't turn off. Decide carefully."},
+  {f:"When to recommend Xero?",b:"AU/NZ/UK, multi-currency-first, cleaner UI, accountant-friendly."},
+  {f:"When to recommend QB?",b:"US-based, native payroll, 1099 contractors, complex inventory."}
+];
+function renderFlashes(){
+  const wrap = document.getElementById("flashes");
+  if(!wrap) return;
+  wrap.innerHTML = FLASHES.map((f,i)=>`<div class="flash"><div class="flash-inner"><div class="flash-side flash-front">${f.f}</div><div class="flash-side flash-back">${f.b}</div></div></div>`).join("");
+  wrap.querySelectorAll(".flash").forEach(c=>c.addEventListener("click",()=>c.classList.toggle("flipped")));
+}
+
+function copyMe(btn){
+  const text = btn.parentElement.textContent.replace(/Copy$/,"").trim();
+  navigator.clipboard.writeText(text).then(()=>{ const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1400); });
+}
+window.copyMe = copyMe;
+
+function confetti(){
+  const c = document.createElement("canvas"); c.className="confetti"; document.body.appendChild(c);
+  const ctx = c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const parts=[]; const colors=["#2563eb","#13b5ea","#f59e0b","#34d399","#fbbf24"];
+  for(let i=0;i<80;i++) parts.push({x:Math.random()*c.width,y:-10-Math.random()*200,vx:-3+Math.random()*6,vy:3+Math.random()*5,r:4+Math.random()*5,col:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*Math.PI*2,vr:-.2+Math.random()*.4});
+  let frames=0;
+  function tick(){ frames++; ctx.clearRect(0,0,c.width,c.height); parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.08; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.col; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6); ctx.restore();}); if(frames<180) requestAnimationFrame(tick); else c.remove(); }
+  tick();
+}
+
+function refreshUI(){ renderBadges(); renderProgress(); renderConfidenceTracker(); updateHygieneScore(); }
+renderQuizzes(); renderFlashes(); refreshUI();
+</script>
+</body>
+</html>
